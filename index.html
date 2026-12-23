@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FinFlow is a calm, modern, privacy-first Smart Expense Management System for tracking daily expenses, planning budgets, monitoring savings goals, and visualizing personal financial insights." />
+  <meta name="theme-color" content="#1F6E5C" />
+  <meta property="og:title" content="FinFlow — Smart Expense Management & Personal Financial Planning" />
+  <meta property="og:description" content="Take control of your money with smart planning. Track expenses, manage budgets, reach savings goals, and unlock clear visual insights — stored privately in your browser." />
+  <meta property="og:type" content="website" />
+  <title>FinFlow — Smart Expense Management &amp; Personal Financial Planning</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231F6E5C'/%3E%3Cpath d='M11 26c3-7 7-11 11-11 3 0 5 2 7 5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='14' r='3.2' fill='%2310B981'/%3E%3Cpath d='M11 29h18' stroke='rgba(255,255,255,0.45)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient soft background mesh -->
+  <div class="bg-mesh" aria-hidden="true">
+    <div class="mesh-orb mesh-orb-1"></div>
+    <div class="mesh-orb mesh-orb-2"></div>
+    <div class="mesh-orb mesh-orb-3"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
+        <a href="#dashboard" class="brand" data-nav="dashboard" aria-label="FinFlow Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <rect width="36" height="36" rx="10" fill="url(#ffLogoGrad)" />
+              <path d="M9.5 23.5c2.8-6.4 6.5-10 10.2-10 2.6 0 4.6 1.8 6.8 4.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="25.5" cy="12.5" r="2.8" fill="#6EE7B7" />
+              <path d="M10 26.5h16" stroke="rgba(255,255,255,0.42)" stroke-width="1.8" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="ffLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#1F6E5C" />
+                  <stop offset="1" stop-color="#145043" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>FinFlow</strong>
+            <small>Smart Planning</small>
+          </span>
+        </a>
+
+        <button class="btn btn-primary sidebar-add-btn ripple-btn" id="sidebarAddBtn" type="button">
+          <span class="btn-icon" data-icon="plus"></span>
+          <span>Add Transaction</span>
+          <kbd class="kbd-hint">N</kbd>
+        </button>
+
+        <nav class="side-nav" aria-label="Main sections">
+          <button class="nav-item active" type="button" data-nav="dashboard">
+            <span class="nav-icon" data-icon="grid"></span>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="transactions">
+            <span class="nav-icon" data-icon="list"></span>
+            <span class="nav-label">Transactions</span>
+            <span class="nav-badge" id="navTxCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="budgets">
+            <span class="nav-icon" data-icon="pie"></span>
+            <span class="nav-label">Budgets</span>
+            <span class="nav-alert-dot hidden" id="navBudgetAlertDot" title="Budget alert active"></span>
+          </button>
+          <button class="nav-item" type="button" data-nav="goals">
+            <span class="nav-icon" data-icon="target"></span>
+            <span class="nav-label">Goals</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="analytics">
+            <span class="nav-icon" data-icon="chart"></span>
+            <span class="nav-label">Analytics</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="settings">
+            <span class="nav-icon" data-icon="settings"></span>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Local &amp; Private</strong>
+            <span>Saved in your browser</span>
+          </div>
+        </div>
+        <div class="sidebar-controls">
+          <select id="sidebarCurrency" class="mini-select" aria-label="Select currency"></select>
+          <button class="icon-btn" id="sidebarThemeBtn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+            <span data-icon="moon"></span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Sticky Top Bar -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <a href="#dashboard" class="brand mobile-only" data-nav="dashboard" aria-label="FinFlow Home">
+            <span class="brand-mark brand-mark-sm" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="10" fill="#1F6E5C" />
+                <path d="M9.5 23.5c2.8-6.4 6.5-10 10.2-10 2.6 0 4.6 1.8 6.8 4.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="25.5" cy="12.5" r="2.8" fill="#6EE7B7" />
+                <path d="M10 26.5h16" stroke="rgba(255,255,255,0.42)" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="brand-text"><strong>FinFlow</strong></span>
+          </a>
+          <div class="topbar-page-meta desktop-only">
+            <h2 id="topbarTitle">Dashboard</h2>
+            <p id="topbarSubtitle">Overview of your calm financial flow</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="month-switcher" role="group" aria-label="Selected month">
+            <button class="month-nav-btn" id="prevMonthBtn" type="button" aria-label="Previous month">
+              <span data-icon="chevronLeft"></span>
+            </button>
+            <span class="month-label" id="activeMonthLabel">December 2026</span>
+            <button class="month-nav-btn" id="nextMonthBtn" type="button" aria-label="Next month">
+              <span data-icon="chevronRight"></span>
+            </button>
+          </div>
+
+          <button class="icon-btn mobile-only" id="mobileThemeBtn" type="button" aria-label="Toggle dark mode">
+            <span data-icon="moon"></span>
+          </button>
+          <button class="icon-btn mobile-only" id="mobileSettingsBtn" type="button" data-nav="settings" aria-label="Open settings">
+            <span data-icon="settings"></span>
+          </button>
+          <button class="icon-btn desktop-only" id="printReportTopBtn" type="button" title="Print Monthly Summary Report" aria-label="Print Monthly Summary Report">
+            <span data-icon="printer"></span>
+          </button>
+          <button class="btn btn-primary btn-sm ripple-btn" id="topbarAddBtn" type="button">
+            <span class="btn-icon" data-icon="plus"></span>
+            <span class="hide-xs">Add</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content" id="mainContent">
+
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section class="view active" id="view-dashboard" data-view="dashboard" aria-label="Dashboard Overview">
+          <!-- Hero / Summary Banner -->
+          <div class="hero-card glass-card reveal">
+            <div class="hero-content">
+              <div class="hero-copy">
+                <span class="eyebrow">
+                  <span class="eyebrow-dot"></span>
+                  Personal Finance, Simplified
+                </span>
+                <h1>Take Control of Your Money with Smart Planning</h1>
+                <p>Track daily expenses in seconds, set thoughtful monthly budgets, grow your savings goals, and uncover clear financial insights — all in one calm workspace.</p>
+                <div class="hero-actions">
+                  <button class="btn btn-primary ripple-btn" id="heroAddExpenseBtn" type="button">
+                    <span class="btn-icon" data-icon="plus"></span>
+                    <span>Add Expense</span>
+                  </button>
+                  <button class="btn btn-secondary ripple-btn" id="heroViewAnalyticsBtn" type="button">
+                    <span class="btn-icon" data-icon="chart"></span>
+                    <span>View Analytics</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-highlight">
+                <div class="hero-balance-label">
+                  <span>Total Net Balance</span>
+                  <span class="status-chip chip-emerald" id="heroSavingsRateChip">0% saved</span>
+                </div>
+                <div class="hero-balance-value tabular" id="kpiBalance" data-counter="0">₹0</div>
+                <div class="hero-balance-meta" id="heroBalanceMeta">All-time net cash flow across tracked accounts</div>
+                <div class="hero-spark-wrap" id="heroSparkline" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <!-- 3 Secondary KPI Cards integrated smoothly -->
+            <div class="kpi-strip">
+              <article class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-icon kpi-income" data-icon="arrowDownLeft"></span>
+                  <span class="kpi-label">Monthly Income</span>
+                </div>
+                <div class="kpi-value tabular income-text" id="kpiIncome">₹0</div>
+                <div class="kpi-sub" id="kpiIncomeMeta">This month</div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-icon kpi-expense" data-icon="arrowUpRight"></span>
+                  <span class="kpi-label">Total Expenses</span>
+                </div>
+                <div class="kpi-value tabular expense-text" id="kpiExpenses">₹0</div>
+                <div class="kpi-sub" id="kpiExpenseMeta">This month</div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-head">
+                  <span class="kpi-icon kpi-savings" data-icon="wallet"></span>
+                  <span class="kpi-label">Net Savings</span>
+                </div>
+                <div class="kpi-value tabular" id="kpiSavings">₹0</div>
+                <div class="kpi-sub" id="kpiSavingsMeta">Income minus expenses</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Quick Expense Presets Strip -->
+          <div class="quick-presets-card glass-card reveal">
+            <div class="section-inline-head">
+              <div>
+                <h3>Quick Log Presets</h3>
+                <p>One tap to log your everyday essentials</p>
+              </div>
+              <button class="btn-link" type="button" id="openIncomeQuickBtn">+ Log Income</button>
+            </div>
+            <div class="preset-chips" id="presetChips"></div>
+          </div>
+
+          <!-- Charts Preview Grid -->
+          <div class="dashboard-grid-2 reveal">
+            <article class="card glass-card">
+              <div class="card-head">
+                <div>
+                  <h3>Income vs. Expenses</h3>
+                  <p class="card-sub">6-month cash flow comparison</p>
+                </div>
+                <div class="segmented segmented-sm" role="tablist" aria-label="Chart type">
+                  <button class="seg-btn active" type="button" data-dash-chart="bar" role="tab" aria-selected="true">Bar</button>
+                  <button class="seg-btn" type="button" data-dash-chart="line" role="tab" aria-selected="false">Line</button>
+                </div>
+              </div>
+              <div class="chart-box chart-box-lg" id="dashTrendChart"></div>
+              <div class="chart-legend-inline">
+                <span><i class="dot dot-emerald"></i>Income</span>
+                <span><i class="dot dot-coral"></i>Expenses</span>
+                <span><i class="dot dot-teal"></i>Net Savings</span>
+              </div>
+            </article>
+
+            <article class="card glass-card">
+              <div class="card-head">
+                <div>
+                  <h3>Spending Breakdown</h3>
+                  <p class="card-sub" id="dashDonutSub">By category this month</p>
+                </div>
+                <button class="btn-link" type="button" data-nav="analytics">Full Report →</button>
+              </div>
+              <div class="donut-layout" id="dashDonutChart"></div>
+            </article>
+          </div>
+
+          <!-- Budgets & Recurring Bills Grid -->
+          <div class="dashboard-grid-2 reveal">
+            <article class="card glass-card">
+              <div class="card-head">
+                <div>
+                  <h3>Budget Health</h3>
+                  <p class="card-sub">Monthly limits &amp; live alerts</p>
+                </div>
+                <button class="btn-link" type="button" data-nav="budgets">Manage All →</button>
+              </div>
+              <div class="budget-mini-list" id="dashBudgetList"></div>
+            </article>
+
+            <article class="card glass-card">
+              <div class="card-head">
+                <div>
+                  <h3>Recurring Bills &amp; Reminders</h3>
+                  <p class="card-sub" id="billsSummarySub">Stay ahead of due dates</p>
+                </div>
+                <button class="btn btn-soft btn-sm" type="button" id="addBillBtn">
+                  <span class="btn-icon" data-icon="plus"></span>
+                  <span>Add Bill</span>
+                </button>
+              </div>
+              <div class="bills-list" id="billsList"></div>
+            </article>
+          </div>
+
+          <!-- Savings Goals Preview -->
+          <div class="card glass-card reveal">
+            <div class="card-head">
+              <div>
+                <h3>Savings Goals</h3>
+                <p class="card-sub">Track progress toward milestones that matter</p>
+              </div>
+              <button class="btn-link" type="button" data-nav="goals">View All Goals →</button>
+            </div>
+            <div class="goals-grid goals-grid-4" id="dashGoalsGrid"></div>
+          </div>
+
+          <!-- Recent Transactions Preview -->
+          <div class="card glass-card reveal">
+            <div class="card-head">
+              <div>
+                <h3>Recent Transactions</h3>
+                <p class="card-sub">Your latest income &amp; expenses</p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-soft btn-sm" type="button" id="dashExportCsvBtn">
+                  <span class="btn-icon" data-icon="download"></span>
+                  <span>CSV</span>
+                </button>
+                <button class="btn-link" type="button" data-nav="transactions">See All →</button>
+              </div>
+            </div>
+            <div class="tx-list" id="dashRecentTxList"></div>
+          </div>
+
+          <!-- Why Choose FinFlow / Smart Planning Tips -->
+          <section class="why-section reveal" aria-labelledby="whyHeading">
+            <div class="section-center-head">
+              <span class="eyebrow eyebrow-center">Built for Financial Clarity</span>
+              <h2 id="whyHeading">Why Choose FinFlow?</h2>
+              <p>Thoughtful tools designed to keep personal finance calm, transparent, and effortless.</p>
+            </div>
+            <div class="features-grid">
+              <article class="feature-card glass-card">
+                <span class="feature-icon fi-teal" data-icon="zap"></span>
+                <h3>Real-Time Expense Tracking</h3>
+                <p>Log transactions in one tap with smart presets and watch your balance, budgets, and charts update instantaneously.</p>
+              </article>
+              <article class="feature-card glass-card">
+                <span class="feature-icon fi-amber" data-icon="bell"></span>
+                <h3>Smart Budget Alerts</h3>
+                <p>Gentle visual cues at 80% and 100% of any monthly category limit keep spending intentional without stress.</p>
+              </article>
+              <article class="feature-card glass-card">
+                <span class="feature-icon fi-emerald" data-icon="sparkles"></span>
+                <h3>Actionable Visual Insights</h3>
+                <p>Understand your top categories, savings rate, and month-over-month trends at a single glance with crisp charts.</p>
+              </article>
+              <article class="feature-card glass-card">
+                <span class="feature-icon fi-slate" data-icon="shield"></span>
+                <h3>Private &amp; Secure Local Storage</h3>
+                <p>Zero cloud lock-in or hidden trackers. Your financial ledger stays encrypted inside your own browser storage.</p>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== TRANSACTIONS VIEW ==================== -->
+        <section class="view" id="view-transactions" data-view="transactions" aria-label="Transactions">
+          <div class="view-header">
+            <div>
+              <h2>Transactions</h2>
+              <p>Search, filter, edit, and export your full income and expense history.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary btn-sm ripple-btn" id="txPrintBtn" type="button">
+                <span class="btn-icon" data-icon="printer"></span>
+                <span>Print Report</span>
+              </button>
+              <button class="btn btn-secondary btn-sm ripple-btn" id="txExportCsvBtn" type="button">
+                <span class="btn-icon" data-icon="download"></span>
+                <span>Export CSV</span>
+              </button>
+              <button class="btn btn-primary btn-sm ripple-btn" id="txAddBtn" type="button">
+                <span class="btn-icon" data-icon="plus"></span>
+                <span>Add Transaction</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="card glass-card filter-card">
+            <div class="filter-row">
+              <div class="search-field">
+                <span class="search-icon" data-icon="search"></span>
+                <input type="search" id="txSearchInput" placeholder="Search title, category, note, or payment method..." aria-label="Search transactions" />
+              </div>
+
+              <select id="txTypeFilter" class="form-select" aria-label="Filter by type">
+                <option value="all">All Types</option>
+                <option value="expense">Expenses Only</option>
+                <option value="income">Income Only</option>
+              </select>
+
+              <select id="txCategoryFilter" class="form-select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+
+              <select id="txRangeFilter" class="form-select" aria-label="Filter by date range">
+                <option value="all">All Dates</option>
+                <option value="selected-month">Selected Month</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="90d">Last 3 Months</option>
+                <option value="custom">Custom Range</option>
+              </select>
+
+              <select id="txSortFilter" class="form-select" aria-label="Sort transactions">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+              </select>
+            </div>
+
+            <div class="custom-date-row hidden" id="customDateRow">
+              <label>
+                <span>From</span>
+                <input type="date" id="txDateFrom" class="form-input" />
+              </label>
+              <label>
+                <span>To</span>
+                <input type="date" id="txDateTo" class="form-input" />
+              </label>
+              <button class="btn-link" type="button" id="clearFiltersBtn">Reset Filters</button>
+            </div>
+
+            <div class="tx-summary-bar" id="txSummaryBar"></div>
+          </div>
+
+          <div class="card glass-card">
+            <div class="tx-table-wrap">
+              <table class="tx-table" id="txTable">
+                <thead>
+                  <tr>
+                    <th>Transaction</th>
+                    <th>Category</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                    <th class="text-right">Amount</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="txEmptyState">
+              <span class="empty-icon" data-icon="search"></span>
+              <h3>No matching transactions</h3>
+              <p>Try clearing your filters or log a new income or expense.</p>
+              <button class="btn btn-primary btn-sm" type="button" id="emptyAddTxBtn">Add Transaction</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== BUDGETS VIEW ==================== -->
+        <section class="view" id="view-budgets" data-view="budgets" aria-label="Budget Planner">
+          <div class="view-header">
+            <div>
+              <h2>Monthly Budget Planner</h2>
+              <p>Set calm, realistic category limits and stay aware with 80% / 100% alerts.</p>
+            </div>
+            <button class="btn btn-primary btn-sm ripple-btn" id="budgetsAddExpenseBtn" type="button">
+              <span class="btn-icon" data-icon="plus"></span>
+              <span>Log Expense</span>
+            </button>
+          </div>
+
+          <div class="budget-overview-strip glass-card" id="budgetOverviewStrip"></div>
+
+          <div class="budgets-grid" id="budgetsGrid"></div>
+
+          <!-- Recurring Bills also accessible here -->
+          <div class="card glass-card mt-24">
+            <div class="card-head">
+              <div>
+                <h3>Recurring Bills &amp; Subscriptions</h3>
+                <p class="card-sub">Keep fixed monthly commitments visible alongside your budgets</p>
+              </div>
+              <button class="btn btn-soft btn-sm" type="button" id="budgetsAddBillBtn">
+                <span class="btn-icon" data-icon="plus"></span>
+                <span>Add Bill</span>
+              </button>
+            </div>
+            <div class="bills-list" id="budgetsBillsList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== GOALS VIEW ==================== -->
+        <section class="view" id="view-goals" data-view="goals" aria-label="Savings Goals">
+          <div class="view-header">
+            <div>
+              <h2>Savings Goals</h2>
+              <p>Turn future plans into clear, bite-sized milestones with visual progress rings.</p>
+            </div>
+            <button class="btn btn-primary btn-sm ripple-btn" id="newGoalBtn" type="button">
+              <span class="btn-icon" data-icon="plus"></span>
+              <span>New Goal</span>
+            </button>
+          </div>
+
+          <div class="goals-summary-strip glass-card" id="goalsSummaryStrip"></div>
+
+          <div class="goals-grid goals-grid-2" id="goalsGrid"></div>
+        </section>
+
+        <!-- ==================== ANALYTICS VIEW ==================== -->
+        <section class="view" id="view-analytics" data-view="analytics" aria-label="Analytics and Insights">
+          <div class="view-header">
+            <div>
+              <h2>Analytics &amp; Smart Insights</h2>
+              <p>Spot trends, understand your savings velocity, and plan ahead with built-in estimators.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm ripple-btn" id="analyticsPrintBtn" type="button">
+              <span class="btn-icon" data-icon="printer"></span>
+              <span>Print Summary</span>
+            </button>
+          </div>
+
+          <!-- Smart Insights Row -->
+          <div class="insights-grid" id="insightsGrid"></div>
+
+          <div class="dashboard-grid-2">
+            <article class="card glass-card">
+              <div class="card-head">
+                <div>
+                  <h3>Income vs. Expenses Trend</h3>
+                  <p class="card-sub">Last 6 months cash flow trajectory</p>
+                </div>
+                <div class="segmented segmented-sm" role="tablist" aria-label="Analytics chart mode">
+                  <button class="seg-btn active" type="button" data-analytics-chart="bar" role="tab" aria-selected="true">Bar</button>
+                  <button class="seg-btn" type="button" data-analytics-chart="line" role="tab" aria-selected="false">Line</button>
+                </div>
+              </div>
+              <div class="chart-box chart-box-xl" id="analyticsTrendChart"></div>
+              <div class="chart-legend-inline">
+                <span><i class="dot dot-emerald"></i>Income</span>
+                <span><i class="dot dot-coral"></i>Expenses</span>
+                <span><i class="dot dot-teal"></i>Net Savings</span>
+              </div>
+            </article>
+
+            <article class="card glass-card">
+              <div class="card-head">
+                <div>
+                  <h3>Category Spending Share</h3>
+                  <p class="card-sub" id="analyticsDonutSub">Hover or tap a slice for details</p>
+                </div>
+              </div>
+              <div class="donut-layout" id="analyticsDonutChart"></div>
+            </article>
+          </div>
+
+          <!-- Financial Calculator Widget -->
+          <div class="card glass-card mt-24">
+            <div class="card-head">
+              <div>
+                <h3>Financial Planning Calculator</h3>
+                <p class="card-sub">Model SIP growth, monthly savings targets, and emergency fund readiness</p>
+              </div>
+              <div class="segmented" role="tablist" aria-label="Calculator type">
+                <button class="seg-btn active" type="button" data-calc-tab="sip" role="tab" aria-selected="true">SIP Growth</button>
+                <button class="seg-btn" type="button" data-calc-tab="savings" role="tab" aria-selected="false">Savings Goal</button>
+                <button class="seg-btn" type="button" data-calc-tab="emergency" role="tab" aria-selected="false">Emergency Fund</button>
+              </div>
+            </div>
+
+            <div class="calc-body" id="calcBody"></div>
+          </div>
+        </section>
+
+        <!-- ==================== SETTINGS VIEW ==================== -->
+        <section class="view" id="view-settings" data-view="settings" aria-label="Settings">
+          <div class="view-header">
+            <div>
+              <h2>Settings &amp; Preferences</h2>
+              <p>Personalize your currency, theme, quick templates, and local data backups.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Appearance & Currency -->
+            <div class="card glass-card">
+              <h3>Display &amp; Currency</h3>
+              <p class="card-sub">Changes apply immediately across every metric, chart, and report.</p>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Theme Mode</strong>
+                  <span>Switch between calm light alabaster and restful dark slate</span>
+                </div>
+                <button class="theme-switch" id="settingsThemeToggle" type="button" role="switch" aria-checked="false">
+                  <span class="theme-switch-thumb"></span>
+                </button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Display Currency</strong>
+                  <span>Formatted with locale-aware grouping</span>
+                </div>
+                <select id="settingsCurrencySelect" class="form-select form-select-compact" aria-label="Currency selector"></select>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Convert Amounts on Currency Change</strong>
+                  <span>Apply indicative FX conversion when switching currencies</span>
+                </div>
+                <label class="toggle-wrap">
+                  <input type="checkbox" id="convertFxCheckbox" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Quick Presets Manager -->
+            <div class="card glass-card">
+              <h3>Quick-Preset Templates</h3>
+              <p class="card-sub">Customize your one-tap everyday expense buttons.</p>
+              <div class="preset-manage-list" id="presetManageList"></div>
+              <form class="preset-add-form" id="addPresetForm">
+                <input type="text" id="presetTitleInput" class="form-input" placeholder="e.g., Metro Pass" required maxlength="28" />
+                <input type="number" id="presetAmountInput" class="form-input" placeholder="Amount" required min="1" step="any" />
+                <select id="presetCategoryInput" class="form-select"></select>
+                <button class="btn btn-primary btn-sm ripple-btn" type="submit">Add</button>
+              </form>
+            </div>
+
+            <!-- Data Backup & Export -->
+            <div class="card glass-card">
+              <h3>Data &amp; Reports</h3>
+              <p class="card-sub">Your financial records live exclusively inside your browser's local storage.</p>
+              <div class="settings-action-grid">
+                <button class="btn btn-secondary ripple-btn" id="settingsExportCsvBtn" type="button">
+                  <span class="btn-icon" data-icon="download"></span>
+                  <span>Export CSV</span>
+                </button>
+                <button class="btn btn-secondary ripple-btn" id="settingsPrintBtn" type="button">
+                  <span class="btn-icon" data-icon="printer"></span>
+                  <span>Print Summary</span>
+                </button>
+                <button class="btn btn-secondary ripple-btn" id="settingsExportJsonBtn" type="button">
+                  <span class="btn-icon" data-icon="shield"></span>
+                  <span>Backup JSON</span>
+                </button>
+                <label class="btn btn-secondary ripple-btn file-btn">
+                  <span class="btn-icon" data-icon="upload"></span>
+                  <span>Restore JSON</span>
+                  <input type="file" id="settingsImportJsonInput" accept="application/json" hidden />
+                </label>
+              </div>
+            </div>
+
+            <!-- Reset / Sample Data -->
+            <div class="card glass-card danger-card">
+              <h3>Workspace Data</h3>
+              <p class="card-sub">Reset every balance and limit back to zero, or optionally preview sample demo records.</p>
+              <div class="settings-action-grid">
+                <button class="btn btn-soft ripple-btn" id="loadSampleBtn" type="button">Load Sample Demo</button>
+                <button class="btn btn-danger-outline ripple-btn" id="clearAllDataBtn" type="button">Reset to Zero Balance</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+          <div class="footer-top">
+            <div class="footer-brand">
+              <div class="brand-inline">
+                <span class="brand-mark brand-mark-xs" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <rect width="36" height="36" rx="10" fill="#1F6E5C" />
+                    <path d="M9.5 23.5c2.8-6.4 6.5-10 10.2-10 2.6 0 4.6 1.8 6.8 4.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="25.5" cy="12.5" r="2.8" fill="#6EE7B7" />
+                  </svg>
+                </span>
+                <strong>FinFlow</strong>
+              </div>
+              <p class="footer-quote" id="footerQuote">“Do not save what is left after spending, but spend what is left after saving.”</p>
+            </div>
+            <div class="footer-links">
+              <button type="button" data-nav="dashboard">Dashboard</button>
+              <button type="button" data-nav="transactions">Transactions</button>
+              <button type="button" data-nav="budgets">Budgets</button>
+              <button type="button" data-nav="goals">Goals</button>
+              <button type="button" data-nav="analytics">Analytics</button>
+              <button type="button" data-nav="settings">Settings</button>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <span class="footer-privacy"><span data-icon="shield"></span> Private by design: all data is stored locally on your device.</span>
+            <span>© 2026 FinFlow Personal Finance. Crafted for clarity.</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button class="bottom-nav-item active" type="button" data-nav="dashboard">
+      <span data-icon="grid"></span>
+      <span>Home</span>
+    </button>
+    <button class="bottom-nav-item" type="button" data-nav="transactions">
+      <span data-icon="list"></span>
+      <span>Ledger</span>
+    </button>
+    <button class="bottom-nav-item bottom-nav-fab" type="button" id="mobileFabAdd" aria-label="Add transaction">
+      <span data-icon="plus"></span>
+    </button>
+    <button class="bottom-nav-item" type="button" data-nav="budgets">
+      <span data-icon="pie"></span>
+      <span>Budgets</span>
+    </button>
+    <button class="bottom-nav-item" type="button" data-nav="goals">
+      <span data-icon="target"></span>
+      <span>Goals</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Transaction Modal -->
+  <div class="modal-backdrop" id="txModalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="txModalTitle">Add Transaction</h3>
+          <p class="modal-sub">Instant updates to your balance, budgets, and charts.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="txModalBackdrop" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <form id="txForm" class="modal-body">
+        <input type="hidden" id="txIdInput" />
+
+        <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+          <button type="button" class="type-btn active expense" data-tx-type="expense">
+            <span data-icon="arrowUpRight"></span> Expense
+          </button>
+          <button type="button" class="type-btn income" data-tx-type="income">
+            <span data-icon="arrowDownLeft"></span> Income
+          </button>
+        </div>
+
+        <div class="form-row-2">
+          <label class="form-field">
+            <span>Title</span>
+            <input type="text" id="txTitleInput" class="form-input" placeholder="e.g., Fresh Groceries" required maxlength="60" />
+          </label>
+          <label class="form-field">
+            <span>Amount (<span id="txCurrencySymbol">₹</span>)</span>
+            <input type="number" id="txAmountInput" class="form-input tabular" placeholder="0.00" required min="0.01" step="any" />
+          </label>
+        </div>
+
+        <div class="form-field">
+          <span>Category</span>
+          <div class="category-picker" id="txCategoryPicker"></div>
+          <input type="hidden" id="txCategoryInput" />
+        </div>
+
+        <div class="form-row-2">
+          <label class="form-field">
+            <span>Date</span>
+            <input type="date" id="txDateInput" class="form-input" required />
+          </label>
+          <label class="form-field">
+            <span>Payment Method</span>
+            <select id="txMethodInput" class="form-select">
+              <option value="UPI">UPI</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Note <small>(optional)</small></span>
+          <textarea id="txNoteInput" class="form-input" rows="2" placeholder="Add a short context or reminder..." maxlength="160"></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="txModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary ripple-btn" id="txSubmitBtn">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Goal Modal -->
+  <div class="modal-backdrop" id="goalModalBackdrop" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="goalModalTitle">New Savings Goal</h3>
+          <p class="modal-sub">Define a clear target and deadline.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="goalModalBackdrop" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <form id="goalForm" class="modal-body">
+        <input type="hidden" id="goalIdInput" />
+        <label class="form-field">
+          <span>Goal Name</span>
+          <input type="text" id="goalNameInput" class="form-input" placeholder="e.g., Europe Trip" required maxlength="40" />
+        </label>
+        <div class="form-row-2">
+          <label class="form-field">
+            <span>Target Amount</span>
+            <input type="number" id="goalTargetInput" class="form-input tabular" min="1" step="any" required />
+          </label>
+          <label class="form-field">
+            <span>Already Saved</span>
+            <input type="number" id="goalSavedInput" class="form-input tabular" min="0" step="any" value="0" />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="form-field">
+            <span>Target Date</span>
+            <input type="date" id="goalDeadlineInput" class="form-input" required />
+          </label>
+          <label class="form-field">
+            <span>Accent Color</span>
+            <select id="goalColorInput" class="form-select">
+              <option value="#1F6E5C">Forest Green</option>
+              <option value="#10B981">Emerald</option>
+              <option value="#0EA5E9">Ocean Blue</option>
+              <option value="#8B5CF6">Soft Violet</option>
+              <option value="#F59E0B">Warm Amber</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="goalModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary ripple-btn">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Funds Modal -->
+  <div class="modal-backdrop" id="fundsModalBackdrop" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="fundsModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="fundsModalTitle">Add Funds</h3>
+          <p class="modal-sub" id="fundsGoalNameSub">Contribute to your goal</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="fundsModalBackdrop" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <form id="fundsForm" class="modal-body">
+        <input type="hidden" id="fundsGoalIdInput" />
+        <label class="form-field">
+          <span>Contribution Amount</span>
+          <input type="number" id="fundsAmountInput" class="form-input tabular" placeholder="5000" min="1" step="any" required />
+        </label>
+        <div class="quick-amt-row" id="quickFundAmts"></div>
+        <label class="checkbox-line">
+          <input type="checkbox" id="fundsLogTxCheckbox" />
+          <span>Also record as a Savings expense in transactions</span>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="fundsModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary ripple-btn">Add Funds</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Budget Limit Modal -->
+  <div class="modal-backdrop" id="budgetModalBackdrop" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="budgetModalTitle">Edit Budget Limit</h3>
+          <p class="modal-sub" id="budgetModalSub">Monthly spending cap</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="budgetModalBackdrop" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <form id="budgetForm" class="modal-body">
+        <input type="hidden" id="budgetCategoryInput" />
+        <label class="form-field">
+          <span>Monthly Limit</span>
+          <input type="number" id="budgetLimitInput" class="form-input tabular" min="0" step="any" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="budgetModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary ripple-btn">Update Limit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Recurring Bill Modal -->
+  <div class="modal-backdrop" id="billModalBackdrop" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="billModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="billModalTitle">Add Recurring Bill</h3>
+          <p class="modal-sub">Get timely due-soon and overdue reminders.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="billModalBackdrop" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <form id="billForm" class="modal-body">
+        <label class="form-field">
+          <span>Bill Name</span>
+          <input type="text" id="billNameInput" class="form-input" placeholder="e.g., Internet Fiber" required maxlength="40" />
+        </label>
+        <div class="form-row-2">
+          <label class="form-field">
+            <span>Amount</span>
+            <input type="number" id="billAmountInput" class="form-input tabular" min="1" step="any" required />
+          </label>
+          <label class="form-field">
+            <span>Due Day / Date</span>
+            <input type="date" id="billDueInput" class="form-input" required />
+          </label>
+        </div>
+        <label class="form-field">
+          <span>Category</span>
+          <select id="billCategoryInput" class="form-select"></select>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="billModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary ripple-btn">Add Bill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Zero native confirm()) -->
+  <div class="modal-backdrop" id="confirmModalBackdrop" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="confirmModalTitle">Confirm Action</h3>
+          <p class="modal-sub" id="confirmModalMessage">Are you sure?</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="confirmModalBackdrop" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-footer modal-footer-pad">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirmModalBackdrop">Cancel</button>
+        <button type="button" class="btn btn-danger ripple-btn" id="confirmActionBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chart Tooltip -->
+  <div class="chart-tooltip" id="chartTooltip" role="status" aria-live="polite"></div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Print-Only Monthly Summary Report -->
+  <section class="print-report" id="printReport" aria-hidden="true"></section>
+
+  <!-- Scripts (works both over file:// and HTTP) -->
+  <script src="data.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
